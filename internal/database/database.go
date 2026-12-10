@@ -221,7 +221,8 @@ func (db *DB) Migrate() error {
 		}
 	}
 
-	return nil
+	// Fork-only, version-less schema additions (see forkschema.go).
+	return db.ensureForkSchema()
 }
 
 func (db *DB) applyMigration(m Migration) error {
