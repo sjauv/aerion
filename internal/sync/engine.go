@@ -111,6 +111,8 @@ type Engine struct {
 
 	// Per-account bound on concurrent background body fetches (bodygate.go).
 	bodyGate accountGate
+
+	gmThreads gmThreadSessions
 }
 
 // NewEngine creates a new sync engine

@@ -22,7 +22,18 @@ type forkColumn struct {
 	indexes            []string
 }
 
-var forkSchema = []forkColumn{}
+var forkSchema = []forkColumn{
+	{
+		// Gmail thread ID (X-GM-THRID, decimal). See internal/sync/gmthreads.go.
+		table:  "messages",
+		column: "gm_thrid",
+		ddl:    `ALTER TABLE messages ADD COLUMN gm_thrid TEXT`,
+		indexes: []string{
+			`CREATE INDEX IF NOT EXISTS idx_messages_folder_gm_thrid_missing
+				ON messages(folder_id, uid) WHERE gm_thrid IS NULL`,
+		},
+	},
+}
 
 // ensureForkSchema applies forkSchema to the live database. Safe to run on
 // every start.

@@ -395,6 +395,13 @@ func (e *Engine) SyncMessages(ctx context.Context, accountID, folderID string, s
 		e.emitProgress(accountID, folderID, 1, 1, "headers")
 	}
 
+	// Gmail: group conversations by Gmail's own thread ID (X-GM-THRID) rather
+	// than header chaining alone. Also backfills rows synced before this
+	// existed. Non-fatal; see gmthreads.go.
+	if conn.Client().HasCap(imapPkg.CapGmailExt) {
+		e.assignGmailThreadIDs(ctx, accountID, folderID, f.Path, mailbox.UIDValidity)
+	}
+
 	// Update sync state
 	now := time.Now()
 	f.UIDValidity = mailbox.UIDValidity

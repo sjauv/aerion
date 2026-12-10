@@ -646,7 +646,8 @@ func (s *Store) Upsert(m *Message) error {
 			body_text=excluded.body_text, body_html=excluded.body_html,
 			body_fetched=excluded.body_fetched,
 			read_receipt_to=excluded.read_receipt_to, read_receipt_handled=excluded.read_receipt_handled,
-			received_at=excluded.received_at
+			received_at=excluded.received_at,
+			gm_thrid=NULL
 	`
 
 	_, err := s.db.Exec(query,
@@ -1828,7 +1829,8 @@ func (s *Store) FindThreadID(accountID, messageID, inReplyTo string, references 
 
 // UpdateThreadID updates the thread_id for a message
 func (s *Store) UpdateThreadID(id, threadID string) error {
-	_, err := s.db.Exec("UPDATE messages SET thread_id = ? WHERE id = ?", threadID, id)
+	// Rows carrying a Gmail thread ID keep it: Gmail's grouping is authoritative.
+	_, err := s.db.Exec("UPDATE messages SET thread_id = ? WHERE id = ? AND gm_thrid IS NULL", threadID, id)
 	if err != nil {
 		return fmt.Errorf("failed to update thread_id: %w", err)
 	}
@@ -1854,6 +1856,7 @@ func (s *Store) ReconcileThreads(accountID, messageID, threadID string) (int, er
 		SET thread_id = ?
 		WHERE account_id = ? 
 		AND thread_id != ?
+		AND gm_thrid IS NULL
 		AND (
 			REPLACE(REPLACE(in_reply_to, '<', ''), '>', '') = ?
 			OR in_reply_to = ?

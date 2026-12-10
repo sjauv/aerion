@@ -133,6 +133,14 @@ func NewPool(config PoolConfig, getCredentials func(accountID string) (*ClientCo
 	}
 }
 
+// ClientConfigFor returns the connection settings the pool would use for a
+// new connection to accountID, with credentials resolved (OAuth tokens are
+// refreshed by the provider when needed). Used by callers that must open a
+// connection outside the pool, such as the Gmail thread-ID side session.
+func (p *Pool) ClientConfigFor(accountID string) (*ClientConfig, error) {
+	return p.getCredentials(accountID)
+}
+
 // healthProbeFreshWindow: a connection released this recently just passed the
 // release-time NOOP probe, so probing it again adds nothing but a server round
 // trip taken under the global pool lock (Gmail: 0.5–2.5 s each, which
